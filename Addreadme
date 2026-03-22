@@ -1,0 +1,83 @@
+
+Last eon project free knowledge One face One race LAST EON: DOCUMENTAZIONE INTEGRALE E CODICE SORGENTE
+Questo documento contiene l'intero ecosistema tecnico del progetto, inclusi i parametri di configurazione, la logica di automazione e le specifiche hardware per la presentazione ufficiale.
+1. IL BUNDLE DI CONFIGURAZIONE (config_lasteon.json)
+Il file di configurazione centrale per definire i parametri di guadagno, le soglie di stress e le impostazioni del display.
+{  
+ "project": "Last Eon",  
+ "version": "2026.1",  
+ "frequencies": {  
+ "omega_min": 0.5,  
+ "omega_max": 4.0,  
+ "gain_factor": 2.5  
+ },  
+ "thresholds": {  
+ "touch_caos": 0.75,  
+ "stress_water": 0.20,  
+ "group_symbiosis": 1.5  
+ },  
+ "display": {  
+ "resolution": [3840, 1080],  
+ "refresh_rate": 120  
+ }  
+}
+
+2. LOGICA EXTERNAL LOADER (ext_loader.py)
+Script Python da inserire in un Text DAT per caricare automaticamente il bundle JSON e configurare i parametri della constant_bio all'apertura del progetto.
+import json  
+  
+def onStart():  
+ # Carica il Bundle JSON  
+ path = project.folder + "/config_lasteon.json"  
+ with open(path, 'r') as f:  
+ data = json.load(f)  
+   
+ # Configura la Constant Globale  
+ c = op('constant_bio')  
+ c.par.value0 = data['frequencies']['gain_factor'] # Omega Gain  
+ c.par.value1 = data['thresholds']['touch_caos'] # Caos Trigger  
+   
+ # Imposta la risoluzione del LED Wall  
+ op('render_final').par.w = data['display']['resolution'][0]  
+ op('render_final').par.h = data['display']['resolution'][1]  
+   
+ print("Last Eon: Bundle Caricato con Successo.")
+
+3. ARCHITETTURA MODULARE DEL PROGETTO (.toe)
+Struttura dei nodi per l'elaborazione dei segnali bioelettrici e il rendering generativo:
+ * DATS:
+   * webSocket1: Connessione al server dei dati delle piante.
+   * chopExec1: Gestione della transizione tra gli stati di Ordine e Caos.
+ * CHOPS:
+   * constant_bio: Canali per omega, touch_group e growth_accum.
+   * Math: Impostato su "Add" per calcolare l'effetto di simbiosi collettiva.
+ * TOPS:
+   * Noise TOP: Tipo Simplex 4D con parametro Z pilotato dalla frequenza omega.
+   * Feedback TOP: Gestione della persistenza visiva per la "fioritura".
+   * Luma Blur: Effetto etereo per le interazioni umane.
+4. CONTROLLO ATTUATORI FISICI (ARDUINO)
+Codice per la gestione dell'irrigazione automatizzata tramite porta seriale basata sui dati di stress rilevati in tempo reale.
+// Gestione Attuatori Fisici Last Eon  
+const int RELAY_PIN = 8; // Connesso alla pompa d'acqua  
+  
+void setup() {  
+ Serial.begin(115200);  
+ pinMode(RELAY_PIN, OUTPUT);  
+}  
+  
+void loop() {  
+ if (Serial.available() > 0) {  
+ char cmd = Serial.read();  
+ if (cmd == 'W') digitalWrite(RELAY_PIN, HIGH); // Start Water  
+ if (cmd == 'S') digitalWrite(RELAY_PIN, LOW); // Stop Water  
+ }  
+}
+
+5. SCHEDA TECNICA DI PRESENTAZIONE (PDF SUMMARY)
+ * Concept: Esplorazione della simbiosi elettrica tra mondo vegetale e umano.
+ * Visual: Trasformazione dinamica da prisma geometrico (Ordine) a sistema particellare fluido (Caos).
+ * Interattività: L'amplificazione del segnale bioelettrico tramite contatto umano accelera la fioritura digitale sul LED Wall.
+ * Hardware di Sistema:
+   * Processing: Asus ROG Z13.
+   * Sensori: Sensori GSR per bio-conduttanza.
+   * Output: LED Wall risoluzione 3840x1080 @ 120Hz.
